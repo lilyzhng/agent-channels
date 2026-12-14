@@ -1,6 +1,6 @@
 # agent-channels
 
-**Talk to your CLI agents in Discord, get the work done**
+**Talk to your CLI agents in Discord or Slack, get the work done**
 
 Discord bridge + MCP tools for CLI coding agents. When someone @mentions your bot, a small **bridge** wakes a warm **ACP agent session**; the bridge posts the reply as **your bot** (default), or the agent can use **Discord MCP** tools in legacy mode.
 
@@ -77,6 +77,11 @@ The bridge spawns `opencode acp` in `CURSOR_CWD`, so put the agent's instruction
 npm run smoke-acp                          # handshake only, no model call
 npm run smoke-acp -- "Reply with: pong"    # one real prompt through AcpSession
 ```
+
+### Slack
+
+The same agents can answer in Slack: `npm run bridge:slack`, one agent session per Slack thread,
+Socket Mode so no public URL. Setup: **[docs/SLACK_BOT.md](docs/SLACK_BOT.md)**.
 
 ## What you get
 

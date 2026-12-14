@@ -39,8 +39,10 @@ export class AcpSession {
   private promptTimeoutMs: number
   private onChunk?: (text: string) => void
   private onUpdate?: (subtype: string, update: unknown) => void
+  private cwd: string
 
   constructor(opts: AcpOptions) {
+    this.cwd = opts.cwd
     const bin = opts.bin ?? process.env.CDC_AGENT_BIN ?? 'cursor-agent'
     this.promptTimeoutMs = opts.promptTimeoutMs ?? 600_000
     this.onChunk = opts.onChunk
@@ -142,7 +144,32 @@ export class AcpSession {
   }
 
   /**
-   * Send a prompt into the shared warm session; resolve with the assembled reply text.
+   * Open an extra session in the same agent process and return its id. The Slack
+   * transport keeps one session per thread; Discord keeps using the default one.
+   */
+  async openSession(): Promise<string> {
+    await this.ready
+    const r = await this.request('session/new', { cwd: this.cwd, mcpServers: [] })
+    return r.sessionId
+  }
+
+  /**
+   * Re-attach a session from an earlier agent process (after a bridge restart).
+   * Returns false if the agent can't load it, so the caller can open a fresh one.
+   * Any history the agent replays arrives as chunks; prompt() clears them first.
+   */
+  async loadSession(sessionId: string): Promise<boolean> {
+    await this.ready
+    try {
+      await this.request('session/load', { sessionId, cwd: this.cwd, mcpServers: [] }, 120_000)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  /**
+   * Send a prompt into the shared warm session (or `sessionId`); resolve with the assembled reply text.
    *
    * Correctness depends on serial execution: `chunkBuf` is a single shared buffer and
    * the streamed `agent_message_chunk` notifications carry no request id, so two
@@ -150,11 +177,11 @@ export class AcpSession {
    * this — `drainQueue` is `busy`-guarded and `await`s each `processMessage`, so only
    * one prompt() is ever in flight across all channels. Do not call this concurrently.
    */
-  async prompt(text: string): Promise<string> {
+  async prompt(text: string, sessionId?: string): Promise<string> {
     await this.ready
     this.chunkBuf = []
     await this.request('session/prompt', {
-      sessionId: this.sessionId,
+      sessionId: sessionId ?? this.sessionId,
       prompt: [{ type: 'text', text }],
     }, this.promptTimeoutMs)
     return this.chunkBuf.join('').trim()

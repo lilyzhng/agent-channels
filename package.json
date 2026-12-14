@@ -11,6 +11,9 @@
     "sync-mcp": "bash scripts/sync-discord-mcp.sh",
     "smoke-observe": "tsx scripts/smoke-observe.ts",
     "smoke-acp": "tsx scripts/smoke-acp.ts",
+    "bridge:slack": "tsx bridge/slack-daemon.ts",
+    "smoke-slack": "tsx scripts/smoke-slack.ts",
+    "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
@@ -18,6 +21,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
+    "@slack/bolt": "^4.7.3",
     "discord.js": "^14.21.0",
     "zod": "^3.24.2"
   },
