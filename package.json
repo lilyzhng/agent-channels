@@ -10,6 +10,7 @@
     "mcp": "CDC_MCP_ONLY=1 tsx mcp/server.ts",
     "sync-mcp": "bash scripts/sync-discord-mcp.sh",
     "smoke-observe": "tsx scripts/smoke-observe.ts",
+    "smoke-acp": "tsx scripts/smoke-acp.ts",
     "typecheck": "tsc --noEmit"
   },
   "engines": {

@@ -9,11 +9,22 @@ import { spawnAgentSync, agentBin } from "./cursor-bin.js"
  * Devin CLI: auth check via `devin auth status` (different subcommand shape).
  * Cursor CLI: auth check via `agent status`.
  * Kimi Code CLI: `kimi acp` requires a persisted OAuth token from `kimi login`
- * (an API key in ~/.kimi/config.toml is NOT enough for ACP mode). */
+ * (an API key in ~/.kimi/config.toml is NOT enough for ACP mode).
+ * OpenCode: no single login to check. Auth is per model provider (`opencode auth login`,
+ * or a provider + key in opencode.json, e.g. a company OpenAI-compatible endpoint), and
+ * `opencode acp` fails loudly on the first prompt if the provider is not set up. It has
+ * no `-p` one-shot path the cold mode can use, so it must run with CDC_AGENT_MODE=acp. */
 export function ensureCursorSubscriptionAuth(): void {
   const bin = agentBin()
   const isDevin = bin.includes("devin")
   const isKimi = bin.includes("kimi")
+  const isOpencode = bin.includes("opencode")
+
+  if (isOpencode) {
+    if (process.env.CDC_AGENT_MODE === "acp") return
+    process.stderr.write("bridge: OpenCode runs only in ACP mode. Set CDC_AGENT_MODE=acp\n")
+    process.exit(1)
+  }
 
   if (isKimi) {
     const cred = join(homedir(), ".kimi", "credentials", "kimi-code.json")

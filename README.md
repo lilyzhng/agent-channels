@@ -11,9 +11,10 @@ Supported agents (any CLI that speaks ACP works — set `CDC_AGENT_BIN`):
 | **Cursor CLI** (default) | Composer | `agent login` (subscription) |
 | **Kimi Code CLI** | Kimi K3 (`k3`) | `kimi login` (Kimi Code subscription) |
 | **Devin CLI** | GLM 5.2 | `devin auth login` |
+| **OpenCode** | Any provider OpenCode supports, incl. an OpenAI-compatible endpoint | `opencode auth login` or provider config |
 
 ```
-Discord  →  bridge  →  ACP agent (cursor / kimi / devin)  →  bridge posts reply (default)
+Discord  →  bridge  →  ACP agent (cursor / kimi / devin / opencode)  →  bridge posts reply (default)
                               ↳ or Discord MCP when CDC_BRIDGE_OUTBOUND=mcp
 ```
 
@@ -58,6 +59,24 @@ Set the model in `~/.kimi/config.toml` (`default_model = "k3"`, provider `type =
 `base_url = "https://api.kimi.com/coding/v1"`). Keep `default_thinking = false` for fast turns.
 The bridge auto-approves the agent's permission prompts by ACP option kind, so Kimi's
 tool calls run unattended just like Cursor's.
+
+### Using OpenCode
+
+```bash
+curl -fsSL https://opencode.ai/install | bash
+opencode auth login             # or configure a provider in opencode.json
+export CDC_AGENT_BIN=$(which opencode)
+export CDC_AGENT_MODE=acp       # required: OpenCode has no one-shot path the cold mode uses
+```
+
+The bridge spawns `opencode acp` in `CURSOR_CWD`, so put the agent's instructions there as
+`AGENTS.md` (OpenCode does not read `CLAUDE.md`). Pick the model in OpenCode's config;
+`session/new` reports the current one. Check the setup without Discord:
+
+```bash
+npm run smoke-acp                          # handshake only, no model call
+npm run smoke-acp -- "Reply with: pong"    # one real prompt through AcpSession
+```
 
 ## What you get
 
