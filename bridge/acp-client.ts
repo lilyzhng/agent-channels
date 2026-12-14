@@ -53,7 +53,7 @@ export class AcpSession {
     createInterface({ input: this.proc.stdout! }).on('line', (line) => this.onLine(line))
     this.proc.stderr?.on('data', (b: Buffer) => process.stderr.write(`acp: ${b}`))
     this.proc.on('exit', (code) => {
-      const err = new Error(`cursor-agent acp exited (${code})`)
+      const err = new Error(`${bin} acp exited (${code})`)
       for (const p of this.pending.values()) p.reject(err)
       this.pending.clear()
     })
@@ -134,6 +134,11 @@ export class AcpSession {
     })
     const r = await this.request('session/new', { cwd, mcpServers: [] })
     this.sessionId = r.sessionId
+  }
+
+  /** Resolves once `initialize` and `session/new` succeed; rejects if the agent fails to start. */
+  whenReady(): Promise<void> {
+    return this.ready
   }
 
   /**
