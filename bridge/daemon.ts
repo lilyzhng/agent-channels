@@ -110,7 +110,7 @@ const control = startControlServer({
 
 function getAcp(): AcpSession {
   if (!acp) {
-    process.stderr.write('bridge: starting warm cursor-agent acp session\n')
+    process.stderr.write('bridge: starting warm ACP session\n')
     acp = new AcpSession({
       cwd: CWD,
       promptTimeoutMs: ACP_PROMPT_TIMEOUT_MS,
