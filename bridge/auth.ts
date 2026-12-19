@@ -2,6 +2,7 @@ import { existsSync } from "fs"
 import { homedir } from "os"
 import { join } from "path"
 
+import { isCodexAcp } from "./acp-client.js"
 import { spawnAgentSync, agentBin } from "./cursor-bin.js"
 
 /** Subscription login via `agent login` — not API key billing.
@@ -19,6 +20,14 @@ export function ensureCursorSubscriptionAuth(): void {
   const isDevin = bin.includes("devin")
   const isKimi = bin.includes("kimi")
   const isOpencode = bin.includes("opencode")
+
+  // The adapter authenticates through Codex App Server during session/new.
+  // Calling "codex-acp status" would start a stdio server instead of a CLI check.
+  if (isCodexAcp(bin)) {
+    if (process.env.CDC_AGENT_MODE === "acp") return
+    process.stderr.write("bridge: codex-acp requires CDC_AGENT_MODE=acp\n")
+    process.exit(1)
+  }
 
   if (isOpencode) {
     if (process.env.CDC_AGENT_MODE === "acp") return

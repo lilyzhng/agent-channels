@@ -17,8 +17,12 @@ import { basename } from 'node:path'
 import { createInterface } from 'readline'
 
 // codex-acp is itself the stdio server. Other supported CLIs use a subcommand.
+export function isCodexAcp(bin: string): boolean {
+  return /^codex-acp(?:\.exe|\.cmd)?$/i.test(basename(bin))
+}
+
 export function acpArgs(bin: string): string[] {
-  return /^codex-acp(?:\.exe|\.cmd)?$/i.test(basename(bin)) ? [] : ['acp']
+  return isCodexAcp(bin) ? [] : ['acp']
 }
 
 export type AcpOptions = {
