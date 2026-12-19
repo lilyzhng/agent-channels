@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 // Smoke test for any ACP agent the bridge can drive (CDC_AGENT_BIN: cursor, kimi,
-// devin, opencode). No Discord involved. Runs the same AcpSession the daemon uses:
+// devin, codex-acp, opencode). No Discord involved. Runs the same AcpSession the daemon uses:
 //
 //   tsx scripts/smoke-acp.ts                 handshake only (initialize + session/new)
 //   tsx scripts/smoke-acp.ts "Reply: pong"   plus one real prompt; prints the reply
@@ -17,7 +17,7 @@ const session = new AcpSession({ cwd, promptTimeoutMs: 180_000 })
 
 try {
   await session.whenReady()
-  console.log(`ok  ${bin} acp handshake (${Date.now() - t0} ms)`)
+  console.log(`ok  ${bin} ACP handshake (${Date.now() - t0} ms)`)
   if (prompt) {
     const t1 = Date.now()
     const reply = await session.prompt(prompt)

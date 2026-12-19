@@ -13,10 +13,16 @@
 // prompt with its source (channel/thread/user) so the agent stays channel-aware.
 
 import { spawn, type ChildProcess } from 'child_process'
+import { basename } from 'node:path'
 import { createInterface } from 'readline'
 
+// codex-acp is itself the stdio server. Other supported CLIs use a subcommand.
+export function acpArgs(bin: string): string[] {
+  return /^codex-acp(?:\.exe|\.cmd)?$/i.test(basename(bin)) ? [] : ['acp']
+}
+
 export type AcpOptions = {
-  bin?: string // path to the cursor-agent binary
+  bin?: string // path to the ACP executable
   cwd: string // workspace the agent operates in
   promptTimeoutMs?: number
   // Live tap for local observers. onChunk fires per streamed agent_message_chunk
@@ -47,7 +53,7 @@ export class AcpSession {
     this.promptTimeoutMs = opts.promptTimeoutMs ?? 600_000
     this.onChunk = opts.onChunk
     this.onUpdate = opts.onUpdate
-    this.proc = spawn(bin, ['acp'], {
+    this.proc = spawn(bin, acpArgs(bin), {
       cwd: opts.cwd,
       env: { ...process.env, CURSOR_CWD: opts.cwd },
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -136,6 +142,9 @@ export class AcpSession {
     })
     const r = await this.request('session/new', { cwd, mcpServers: [] })
     this.sessionId = r.sessionId
+    const model = r.configOptions?.find((o: any) => o.category === 'model' || o.id === 'model')?.currentValue
+      ?? r.models?.currentModelId
+    if (typeof model === 'string') process.stderr.write(`acp: session model ${JSON.stringify(model)}\n`)
   }
 
   /** Resolves once `initialize` and `session/new` succeed; rejects if the agent fails to start. */

@@ -11,10 +11,11 @@ Supported agents (any CLI that speaks ACP works — set `CDC_AGENT_BIN`):
 | **Cursor CLI** (default) | Composer | `agent login` (subscription) |
 | **Kimi Code CLI** | Kimi K3 (`k3`) | `kimi login` (Kimi Code subscription) |
 | **Devin CLI** | GLM 5.2 | `devin auth login` |
+| **Codex CLI** via codex-acp | GPT models available to your account | `codex login` |
 | **OpenCode** | Any provider OpenCode supports, incl. an OpenAI-compatible endpoint | `opencode auth login` or provider config |
 
 ```
-Discord  →  bridge  →  ACP agent (cursor / kimi / devin / opencode)  →  bridge posts reply (default)
+Discord  →  bridge  →  ACP agent (cursor / kimi / devin / codex-acp / opencode)  →  bridge posts reply (default)
                               ↳ or Discord MCP when CDC_BRIDGE_OUTBOUND=mcp
 ```
 
@@ -59,6 +60,27 @@ Set the model in `~/.kimi/config.toml` (`default_model = "k3"`, provider `type =
 `base_url = "https://api.kimi.com/coding/v1"`). Keep `default_thinking = false` for fast turns.
 The bridge auto-approves the agent's permission prompts by ACP option kind, so Kimi's
 tool calls run unattended just like Cursor's.
+
+### Using Codex CLI
+
+Install the [Codex ACP adapter](https://github.com/agentclientprotocol/codex-acp)
+alongside the CLI. Run these commands as the bridge service user.
+
+```bash
+npm install -g @openai/codex @agentclientprotocol/codex-acp
+codex login --device-auth
+export CDC_AGENT_BIN="$(command -v codex-acp)"
+export CDC_AGENT_MODE=acp
+export CURSOR_CWD=/path/to/your/project
+npm run smoke-acp -- "Reply only with pong"
+```
+
+The bridge starts `codex-acp` without arguments. The adapter runs the Codex
+app server. Set `model` and `model_reasoning_effort` in `$CODEX_HOME/config.toml`
+(default directory `~/.codex`), and put project instructions in `AGENTS.md`.
+Use the same environment for the smoke test and service. Check the model
+reported at session startup before connecting Discord. The bridge automatically
+approves ACP permission requests, so restrict senders and sandbox the workspace.
 
 ### Using OpenCode
 
